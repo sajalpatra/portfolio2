@@ -11,11 +11,11 @@ import { ArrowUpRight, Check } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { BrowserFrame, PhoneFrame } from "@/componenets/ui/DeviceFrames";
+import { DetectionVisual } from "@/componenets/ui/DetectionVisual";
 import { DiffusionVisual } from "@/componenets/ui/DiffusionVisual";
 import {
   AttendanceVisual,
   SettleVisual,
-  TrackingVisual,
 } from "@/componenets/ui/ProjectVisuals";
 import RevealHeading from "@/componenets/ui/RevealHeading";
 import { moreProjects, projects, type Project } from "@/data/projects";
@@ -56,8 +56,8 @@ function Device({ project, beam }: { project: Project; beam: boolean }) {
       beam={beam}
     >
       {visual.kind === "attendance" && <AttendanceVisual />}
-      {visual.kind === "tracking" && <TrackingVisual />}
-      {visual.kind === "diffusion" && <DiffusionVisual />}
+      {visual.kind === "detection" && <DetectionVisual active={beam} />}
+      {visual.kind === "diffusion" && <DiffusionVisual active={beam} />}
       {visual.kind === "screenshot" && (
         <>
           <Image
