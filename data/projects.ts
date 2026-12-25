@@ -11,7 +11,7 @@ export type ProjectVisual =
   | { kind: "phone"; src: string; width: number; height: number; alt: string }
   | { kind: "settle" }
   | { kind: "attendance" }
-  | { kind: "tracking" }
+  | { kind: "detection" }
   | { kind: "diffusion" };
 
 export type Project = {
@@ -58,7 +58,7 @@ export const projects: Project[] = [
     ],
     stack: ["Python", "YOLO", "FastAPI", "Celery", "Redis"],
     links: [],
-    visual: { kind: "tracking" },
+    visual: { kind: "detection" },
   },
   {
     title: "Diffusion Model",

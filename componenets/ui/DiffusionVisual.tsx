@@ -63,7 +63,7 @@ function Dots({ points, radius, fill }: { points: Point[]; radius: number; fill:
 }
 
 /** Noise turning, step by step, into new samples of the rare class. */
-export function DiffusionVisual() {
+export function DiffusionVisual({ active }: { active: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const run = useRef<ReturnType<typeof animate> | null>(null);
   const inView = useInView(root, { amount: 0.5 });
@@ -84,7 +84,7 @@ export function DiffusionVisual() {
   };
 
   useEffect(() => {
-    if (!inView) return;
+    if (!inView || !active) return;
     if (still) {
       setStep(0);
       return;
@@ -96,7 +96,7 @@ export function DiffusionVisual() {
       onUpdate: (value) => setStep(Math.round(value)),
     });
     return () => run.current?.stop();
-  }, [inView, still]);
+  }, [inView, active, still]);
 
   const signal = Math.sqrt(signalLeft[step]);
   const noisy = Math.sqrt(1 - signalLeft[step]);

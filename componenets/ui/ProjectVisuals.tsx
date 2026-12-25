@@ -1,6 +1,6 @@
 "use client";
-import { motion, useInView, useReducedMotion } from "motion/react";
-import { useEffect, useId, useRef, useState } from "react";
+import { motion } from "motion/react";
+import { useId, useState } from "react";
 
 const frame = "bg-canvas p-5 sm:p-7";
 
@@ -172,99 +172,6 @@ export function AttendanceVisual() {
           </motion.button>
         ))}
       </div>
-    </div>
-  );
-}
-
-/* -------------------------------- VisionGuard -------------------------------- */
-
-const LINE_X = 300;
-const ROAD_END = 620;
-const vehicles = [
-  { id: 1, label: "car", y: 86, w: 74, h: 34, speed: 95, start: 40, color: "#6fe0b0" },
-  { id: 2, label: "truck", y: 146, w: 112, h: 42, speed: 62, start: 190, color: "#f0b95b" },
-  { id: 3, label: "bike", y: 214, w: 42, h: 20, speed: 125, start: -60, color: "#d5e4dc" },
-];
-
-/**
- * A drawn road where every vehicle that crosses the line is counted. The scene
- * is footage, so it keeps its own colours in both themes.
- */
-export function TrackingVisual() {
-  const root = useRef<HTMLDivElement>(null);
-  const groups = useRef<(SVGGElement | null)[]>([]);
-  const inView = useInView(root, { amount: 0.3 });
-  const still = useReducedMotion();
-  const positions = useRef(vehicles.map((v) => v.start));
-  const [count, setCount] = useState(0);
-
-  useEffect(() => {
-    if (!inView || still) return;
-    let frameId = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
-      const dt = Math.min((now - last) / 1000, 0.05);
-      last = now;
-      vehicles.forEach((v, i) => {
-        const previous = positions.current[i];
-        let next = previous + v.speed * dt;
-        const centre = v.w / 2;
-        if (previous + centre < LINE_X && next + centre >= LINE_X) {
-          setCount((c) => c + 1);
-        }
-        if (next > ROAD_END) next = -v.w - 30;
-        positions.current[i] = next;
-        groups.current[i]?.setAttribute("transform", `translate(${next} ${v.y})`);
-      });
-      frameId = requestAnimationFrame(tick);
-    };
-    frameId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frameId);
-  }, [inView, still]);
-
-  return (
-    <div ref={root} className={frame}>
-      <div className="flex items-baseline justify-between gap-4">
-        <p className="text-xl font-semibold">Crossed the line</p>
-        <motion.p
-          key={count}
-          initial={{ scale: 1.25 }}
-          animate={{ scale: 1 }}
-          className="text-4xl font-semibold tabular-nums"
-        >
-          {count}
-        </motion.p>
-      </div>
-      <svg
-        viewBox="0 0 560 290"
-        className="mt-4 w-full rounded-xl"
-        role="img"
-        aria-label="Drawn example: vehicles in labelled boxes cross a counting line on a road"
-      >
-        <rect width="560" height="290" fill="#1b2b25" />
-        <rect y="60" width="560" height="190" fill="#121e1a" />
-        {[127, 197].map((y) => (
-          <line key={y} x1="0" x2="560" y1={y} y2={y} stroke="#587367" strokeWidth="3" strokeDasharray="26 20" />
-        ))}
-        <line x1={LINE_X} x2={LINE_X} y1="42" y2="268" stroke="#edf5f0" strokeWidth="3" strokeLinecap="round" />
-        {vehicles.map((v, i) => (
-          <g
-            key={v.id}
-            ref={(el) => {
-              groups.current[i] = el;
-            }}
-            transform={`translate(${v.start} ${v.y})`}
-          >
-            <rect width={v.w} height={v.h} rx="9" fill={v.color} />
-            <rect x={v.w * 0.66} y="5" width={v.w * 0.16} height={v.h - 10} rx="3" fill="#0c1411" opacity="0.75" />
-            <rect x="-8" y="-7" width={v.w + 16} height={v.h + 14} fill="none" stroke={v.color} strokeWidth="2.5" />
-            <rect x="-9" y="-27" width="66" height="21" fill={v.color} />
-            <text x="-3" y="-11" fontSize="15" fontWeight="700" fill="#0c1411">
-              {v.label} {v.id}
-            </text>
-          </g>
-        ))}
-      </svg>
     </div>
   );
 }
