@@ -21,7 +21,7 @@ export default function Contact() {
     try {
       await emailjs.sendForm(
         "service_vu1rmeu", // from EmailJS
-        "teplate_7pfxfor", // from EmailJS
+        "template_7pfxfor", // from EmailJS
         formRef.current,
         "1FNAH1C4hB6K2g3aW", // from EmailJS
       );
