@@ -20,7 +20,7 @@ export default function Contact() {
     setStatus("sending");
     try {
       await emailjs.sendForm(
-        "service_vu1rmeu", // from EmailJS
+        "service_ivmklwk", // from EmailJS
         "template_7pfxfor", // from EmailJS
         formRef.current,
         "1FNAH1C4hB6K2g3aW", // from EmailJS
