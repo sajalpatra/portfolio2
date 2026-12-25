@@ -1,35 +1,244 @@
 @import "tailwindcss";
 
+/* Screens big enough to pin a project preview beside its text. */
+@custom-variant stack (@media (min-width: 64rem) and (min-height: 38rem));
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+/*
+ * Colours come from the circuit board in the hero: solder-mask green, with
+ * gold for small highlights. These are the dark values; light is below.
+ */
+@theme {
+  --color-canvas: #0c1411;
+  --color-surface: #121e1a;
+  --color-raised: #1b2b25;
+  --color-line: #2c4239;
+  --color-dim: #587367;
+  --color-muted: #a4b7ae;
+  --color-fg: #edf5f0;
+
+  --color-accent: #35c48a;
+  --color-accent-hover: #58d8a3;
+  --color-on-accent: #05150e;
+  --color-accent-soft: #6fe0b0;
+  --color-gold: #f0b95b;
+  --color-gilt: #f0b95b; /* Gold for shapes; the one above is for text. */
+
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-geist), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  --glow: rgb(53 196 138 / 0.16);
+  --mark: rgb(53 196 138 / 0.24);
+  --shadow-rest:
+    inset 0 1px 0 rgb(255 255 255 / 0.05), 0 14px 32px -18px rgb(0 0 0 / 0.8);
+  --shadow-lift:
+    inset 0 1px 0 rgb(255 255 255 / 0.08), 0 20px 44px -18px rgb(53 196 138 / 0.38);
+  --shadow-frame: 0 40px 80px -30px rgb(0 0 0 / 0.8);
+  --shadow-button:
+    inset 0 1px 0 rgb(255 255 255 / 0.3), 0 10px 24px -12px rgb(53 196 138 / 0.7);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --color-canvas: #f2f7f4;
+  --color-surface: #ffffff;
+  --color-raised: #e4eee8;
+  --color-line: #c5d6cc;
+  --color-dim: #789084;
+  --color-muted: #4a5e55;
+  --color-fg: #10211a;
+
+  --color-accent: #0b7650;
+  --color-accent-hover: #075c3e;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #0b7650;
+  --color-gold: #8a5800;
+  --color-gilt: #dc9a26;
+
+  --glow: rgb(11 118 80 / 0.14);
+  --mark: rgb(240 185 91 / 0.45);
+  --shadow-rest:
+    0 1px 2px rgb(16 33 26 / 0.06), 0 14px 30px -18px rgb(16 33 26 / 0.28);
+  --shadow-lift:
+    0 1px 2px rgb(16 33 26 / 0.06), 0 22px 44px -20px rgb(11 118 80 / 0.45);
+  --shadow-frame: 0 36px 70px -32px rgb(16 33 26 / 0.45);
+  --shadow-button:
+    inset 0 1px 0 rgb(255 255 255 / 0.2), 0 10px 22px -12px rgb(11 118 80 / 0.7);
+}
+
 html {
+  position: relative; /* Motion measures scroll offsets against it. */
   scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+  background: var(--color-canvas);
 }
 
 body {
-  background: #f8fafc;
-  color: #0f172a;
+  background: var(--color-canvas);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  overflow-x: clip;
 }
 
-/* :root {
-  --background: #ffffff;
-  --foreground: #171717;
+::selection {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+:focus-visible {
+  outline: 2px solid var(--color-accent-soft);
+  outline-offset: 3px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ------------------------------- Shared pieces ------------------------------ */
+
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+/* A bordered surface. Add `card-lift` when it should respond to the pointer. */
+@utility card {
+  border: 1px solid var(--color-line);
+  border-radius: 1.25rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-rest);
+}
+
+@utility card-lift {
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s,
+    translate 0.25s;
+  &:hover {
+    border-color: var(--color-accent-soft);
+    box-shadow: var(--shadow-lift);
+    translate: 0 -3px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-} */
+@utility chip {
+  border: 1px solid var(--color-line);
+  border-radius: 0.5rem;
+  background: var(--color-raised);
+  padding: 0.3rem 0.7rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+  padding: 0.8rem 1.4rem;
+  font-weight: 500;
+  box-shadow: var(--shadow-rest);
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+  &:hover {
+    border-color: var(--color-accent-soft);
+  }
+}
+
+@utility btn-primary {
+  border-color: transparent;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  box-shadow: var(--shadow-button);
+  &:hover {
+    border-color: transparent;
+    background: var(--color-accent-hover);
+  }
+}
+
+/* A highlighter stroke behind key words. */
+@utility marked {
+  background: linear-gradient(transparent 58%, var(--mark) 58% 92%, transparent 92%);
+}
+
+/* Fades both ends of the technology line. */
+.fade-x {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 12%,
+    black 88%,
+    transparent
+  );
+}
+
+/* The enlarged certificate: fades and rises in over a dimmed page. */
+html:has(.certificate[open]) {
+  overflow: hidden;
+}
+
+.certificate::backdrop {
+  background: rgb(4 10 8 / 0.8);
+}
+
+.certificate[open] {
+  animation: certificate-in 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes certificate-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+}
+
+/* A light that travels around the border of the current project. */
+@property --beam-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes beam {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+.beam::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0 68%,
+    var(--color-accent-soft) 86%,
+    var(--color-gilt) 96%,
+    transparent
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: beam 7s linear infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beam::after,
+  .certificate[open] {
+    animation: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
