@@ -1,69 +1,92 @@
 "use client";
-import { useRef } from "react";
 import emailjs from "emailjs-com";
+import { Send } from "lucide-react";
+import { useRef, useState } from "react";
+import RevealHeading from "@/componenets/ui/RevealHeading";
+
+type Status = "idle" | "sending" | "sent" | "failed";
+
+const field =
+  "mt-2 w-full rounded-xl border border-dim bg-canvas px-4 py-3 text-base font-normal text-fg outline-none transition-colors hover:border-muted focus:border-accent-soft focus:ring-3 focus:ring-accent/25";
 
 export default function Contact() {
   const formRef = useRef<HTMLFormElement>(null);
+  const [status, setStatus] = useState<Status>("idle");
 
-  const sendEmail = (e: React.FormEvent) => {
+  const sendEmail = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!formRef.current || status === "sending") return;
 
-    if (!formRef.current) return;
-
-    emailjs
-      .sendForm(
+    setStatus("sending");
+    try {
+      await emailjs.sendForm(
         "service_vu1rmeu", // from EmailJS
         "teplate_7pfxfor", // from EmailJS
         formRef.current,
         "1FNAH1C4hB6K2g3aW", // from EmailJS
-      )
-      .then(
-        () => alert("Message sent successfully ✅"),
-        (error) => alert("Failed to send ❌ " + error.text),
       );
+      formRef.current.reset();
+      setStatus("sent");
+    } catch {
+      setStatus("failed");
+    }
   };
 
   return (
-    <section
-      id="contact"
-      className="fade-up scroll-mt-28 py-24 md:py-28 bg-gradient-to-br from-white via-slate-50 to-blue-50 text-slate-900"
-    >
-      <div className="max-w-4xl mx-auto px-6 md:px-10 text-center">
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-8 text-slate-900">
-          Contact Me
-        </h2>
-        <p className="text-base md:text-lg leading-8 text-slate-600 mb-8">
-          Feel free to reach out via the form below or email me directly.
-        </p>
+    <section id="contact" className="mx-auto max-w-7xl px-4 py-16 md:px-10 md:py-24">
+      <div className="card grid gap-10 px-6 py-10 md:p-14 lg:grid-cols-2 lg:gap-16">
+        <div>
+          <RevealHeading>Let&apos;s work together</RevealHeading>
+          <p className="mt-5 max-w-md text-lg leading-relaxed text-muted">
+            Tell me about your project with the form, or write to me directly at{" "}
+            <a
+              href="mailto:sajalpatra978@gmail.com"
+              className="wrap-break-word font-medium text-accent-soft underline underline-offset-4"
+            >
+              sajalpatra978@gmail.com
+            </a>
+            .
+          </p>
+        </div>
 
         <form ref={formRef} onSubmit={sendEmail} className="space-y-5">
-          <input
-            type="text"
-            name="user_name"
-            placeholder="Your Name"
-            required
-            className="w-full p-4 rounded-2xl bg-white border border-slate-300 focus:border-sky-500 text-base text-slate-800 outline-none"
-          />
-          <input
-            type="email"
-            name="user_email"
-            placeholder="Your Email"
-            required
-            className="w-full p-4 rounded-2xl bg-white border border-slate-300 focus:border-sky-500 text-base text-slate-800 outline-none"
-          />
-          <textarea
-            name="message"
-            placeholder="Your Message"
-            rows={5}
-            required
-            className="w-full p-4 rounded-2xl bg-white border border-slate-300 focus:border-sky-500 text-base text-slate-800 outline-none"
-          ></textarea>
+          <label className="block font-medium">
+            Your name
+            <input
+              type="text"
+              name="user_name"
+              autoComplete="name"
+              required
+              className={field}
+            />
+          </label>
+          <label className="block font-medium">
+            Your email
+            <input
+              type="email"
+              name="user_email"
+              autoComplete="email"
+              required
+              className={field}
+            />
+          </label>
+          <label className="block font-medium">
+            Your message
+            <textarea name="message" rows={5} required className={field} />
+          </label>
           <button
             type="submit"
-            className="px-7 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-base font-semibold shadow-md transition-all"
+            disabled={status === "sending"}
+            className="btn btn-primary disabled:opacity-70"
           >
-            Send Message
+            {status === "sending" ? "Sending…" : "Send message"}
+            <Send className="size-4" />
           </button>
+          <p role="status" className="min-h-7 font-medium">
+            {status === "sent" && "Message sent. I'll reply by email."}
+            {status === "failed" &&
+              "Your message wasn't sent. Please email me at the address on this page."}
+          </p>
         </form>
       </div>
     </section>
